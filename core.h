@@ -1,4 +1,5 @@
 #pragma once
+#include <opxy_generated/oldsun/parameters.hpp>
 #include <opxy/audio.hpp>
 
 namespace oldsun {
@@ -7,7 +8,16 @@ using opxy::u32;
 using opxy::i16;
 
 // the controls, in parameter order: page 1 (the synth), then page 2 (the tape)
-enum { P_WAVE, P_SHAPE, P_SUB, P_CHORUS, P_WOW, P_FLUTTER, P_REVERSE, P_DEGRADE };
+enum {
+    P_WAVE = static_cast<unsigned>(params::Id::Wave),
+    P_SHAPE = static_cast<unsigned>(params::Id::Shape),
+    P_SUB = static_cast<unsigned>(params::Id::Sub),
+    P_CHORUS = static_cast<unsigned>(params::Id::Chorus),
+    P_WOW = static_cast<unsigned>(params::Id::Wow),
+    P_FLUTTER = static_cast<unsigned>(params::Id::Flutter),
+    P_REVERSE = static_cast<unsigned>(params::Id::Reverse),
+    P_DEGRADE = static_cast<unsigned>(params::Id::Degrade)
+};
 
 const int chorus_len = 512;             // the chorus's delay line: 11.6 ms
 

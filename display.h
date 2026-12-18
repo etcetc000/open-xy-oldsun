@@ -1,10 +1,10 @@
 #pragma once
+#include <opxy_generated/oldsun/parameters.hpp>
 #include <opxy/draw.hpp>
 
 namespace oldsun {
 // Matches resources.display in definition.json: paths, points, nodes, texts, palette. Eight text
 // slots: the page not shown, under the header, titles then values.
-using Frame = opxy::draw::Frame<2, 64, 25, 8, 16>;
 struct DisplayState {
     opxy::u32 time;                     // Q10 seconds, wrapping
     opxy::u32 angle;                    // the reels' turn, a full turn is 2^32
