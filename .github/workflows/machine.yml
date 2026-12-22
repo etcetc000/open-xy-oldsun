@@ -6,8 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  # Test the Phase 3 generator until schema 2 lands on staging.
-  OPEN_XY_REF: 5d94ccd589f363a0e4dd24593d34b63008f28428
+  OPEN_XY_REF: staging
 jobs:
   machine:
     runs-on: ubuntu-latest
