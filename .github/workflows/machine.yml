@@ -6,7 +6,6 @@ on:
 permissions:
   contents: read
 env:
-  # Development follows staging; pin a compatible SDK commit for a release.
   OPEN_XY_REF: staging
 jobs:
   machine:
