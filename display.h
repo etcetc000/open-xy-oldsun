@@ -1,6 +1,6 @@
 #pragma once
 #include <opxy_generated/oldsun/parameters.hpp>
-#include <opxy/draw.hpp>
+#include <opxy/ui/Drawing.hpp>
 
 namespace oldsun {
 // Matches resources.display in definition.json: paths, points, nodes, texts, palette. Eight text
