@@ -8,7 +8,7 @@
 // Fixed point throughout: Q31 audio, u32 phases, 32-bit only (the Blackfin module links no 64-bit
 // helpers). No allocation, no floating point.
 #include "core.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 #include "tables.h"
 
 namespace oldsun {

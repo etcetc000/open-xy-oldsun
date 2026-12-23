@@ -126,10 +126,10 @@ void tape(Frame::path_type& path, i32 wave, i32 width, i32 sub, const Motion& m,
 
 void reel(Frame& f, u32 pack, u32 slot, i32 cx, u32 angle, i32 wound)
 {
-    place(f, pack, cx * unit, RY * unit, 1100 + wound * 780 / 1024, C_ORANGE, keep);   /* r 28..48 */
+    place(f, pack, cx * unit, RY * unit, 1100 + wound * 780 / 1024, C_ORANGE, opxy::draw::Paint::keep);   /* r 28..48 */
     for (u32 k = 0; k < 3; k++) {
         const u32 a = angle + k * 0x55555555u;
-        place(f, slot + k, cx * unit + sin10(a + 0x40000000u) * 14, RY * unit + sin10(a) * 14, unit, C_BLACK, keep);
+        place(f, slot + k, cx * unit + sin10(a + 0x40000000u) * 14, RY * unit + sin10(a) * 14, unit, C_BLACK, opxy::draw::Paint::keep);
     }
 }
 }
@@ -145,12 +145,12 @@ inline void display_reset(DisplayState& state)
     state.since = SETTLE;
 }
 
-void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame)
+void display(DisplayState& state, const opxy::SynthScreenInput& input, Frame& frame)
 {
-    const i32 dt = input.reduced_motion ? 0 : clamp(input.elapsed, 0, 102);
-    const i32 wave = q10(input.slots[0]), pwm = q10(input.slots[1]), sub = q10(input.slots[2]), chorus = q10(input.slots[3]);
+    const i32 dt = input.reducedMotion() ? 0 : clamp(input.elapsed(), 0, 102);
+    const i32 wave = q10(input.slots()[0]), pwm = q10(input.slots()[1]), sub = q10(input.slots()[2]), chorus = q10(input.slots()[3]);
     Motion m;
-    m.wow = q10(input.slots[4]); m.flutter = q10(input.slots[5]); m.rev = q10(input.slots[6]); m.deg = q10(input.slots[7]);
+    m.wow = q10(input.slots()[4]); m.flutter = q10(input.slots()[5]); m.rev = q10(input.slots()[6]); m.deg = q10(input.slots()[7]);
     const i32 e = pwm * 2 - pwm * pwm / 1024;                                       /* the ease-out, Q10 */
     const i32 bent = e * 6 / 10 + e * 4 / 10 * (sin10(state.time * (1500000u + static_cast<u32>(pwm * pwm) / 8u)) + 1024) / 2048;
     const i32 width = 512 - bent * 450 / 1024;
@@ -165,9 +165,9 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame)
         const i32 dir = 1024 - m.rev * 3;
         state.angle += static_cast<u32>(dt * (dir + lurch * 3 / 4 + stutter)) * 2048u;
     }
-    if (input.note_serial != state.serial) { state.serial = input.note_serial; state.flash = 1024; }
+    if (input.noteSerial() != state.serial) { state.serial = input.noteSerial(); state.flash = 1024; }
     else state.flash = state.flash > dt * 3 ? state.flash - dt * 3 : 0;
-    if (!input.reduced_motion) state.seed = hash(state.seed + static_cast<u32>(dt));
+    if (!input.reducedMotion()) state.seed = hash(state.seed + static_cast<u32>(dt));
     m.seed = state.seed;
     state.key = state.key + 1 ? state.key + 1 : 1;
 
@@ -182,8 +182,8 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame)
         frame.paths[N_CHORUS].key = state.key;
         /* a dropout: the tape dims for a moment */
         const bool drop = m.deg > 600 && (hash(state.seed) & 1023u) < static_cast<u32>(m.deg - 600) / 4;
-        place(frame, N_WAVE, SUN_X * unit, TAPE_Y * unit, 2 * unit, drop ? C_MID : C_ORANGE, stroke);
-        if (chorus > 10) place(frame, N_CHORUS, SUN_X * unit, TAPE_Y * unit, 2 * unit, chorus > 341 ? C_BLUE : C_NAVY, stroke);
+        place(frame, N_WAVE, SUN_X * unit, TAPE_Y * unit, 2 * unit, drop ? C_MID : C_ORANGE, opxy::draw::Paint::stroke);
+        if (chorus > 10) place(frame, N_CHORUS, SUN_X * unit, TAPE_Y * unit, 2 * unit, chorus > 341 ? C_BLUE : C_NAVY, opxy::draw::Paint::stroke);
         else hide(frame, N_CHORUS);
     }
 
@@ -192,13 +192,13 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame)
         u32 shade = m.deg > 800 ? C_MID : m.deg > 500 ? C_ORANGE : C_SUN;
         if (state.flash > 700) shade = C_YELLOW;
         else if (state.flash > 300) shade = C_BRIGHT;
-        place(frame, N_SUN, SUN_X * unit, SUN_Y * unit, unit, shade, fill_and_stroke);
+        place(frame, N_SUN, SUN_X * unit, SUN_Y * unit, unit, shade, opxy::draw::Paint::fill_and_stroke);
         /* two rings out from it */
         for (u32 k = 0; k < 2; k++) {
             const i32 age = 1024 - state.flash - static_cast<i32>(k) * 200;
             if (state.flash && age > 0) {
                 const u32 ring = age < 300 ? C_ORANGE : age < 600 ? C_MID : C_EMBER;
-                place(frame, N_RING + k, SUN_X * unit, SUN_Y * unit, unit + age * 3 / 4, ring, stroke);
+                place(frame, N_RING + k, SUN_X * unit, SUN_Y * unit, unit + age * 3 / 4, ring, opxy::draw::Paint::stroke);
             } else hide(frame, N_RING + k);
         }
     }
@@ -214,36 +214,36 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame)
     for (u32 k = 0; k < 10; k++) {
         if (k < 3) {
             const bool lit = (sin10(state.time * (1100000u + k * 370000u) + k * 0x50000000u) > -300);
-            place(frame, N_SPECK + k, STAR_X[k] * unit, STAR_Y[k] * unit, unit, lit ? C_LIGHT : C_GREY, fill_and_stroke);
+            place(frame, N_SPECK + k, STAR_X[k] * unit, STAR_Y[k] * unit, unit, lit ? C_LIGHT : C_GREY, opxy::draw::Paint::fill_and_stroke);
         } else if (m.deg > static_cast<i32>(110 * (k - 2))) {
             const u32 h = hash(state.seed * 31u + k);
             place(frame, N_SPECK + k, static_cast<i32>(146 + h % 188u) * unit, static_cast<i32>(72 + (h >> 8) % 100u) * unit,
-                  unit + static_cast<i32>((h >> 20) & 511u), (h >> 16) & 1 ? C_GREY : C_WHITE, fill_and_stroke);
+                  unit + static_cast<i32>((h >> 20) & 511u), (h >> 16) & 1 ? C_GREY : C_WHITE, opxy::draw::Paint::fill_and_stroke);
         } else hide(frame, N_SPECK + k);
     }
 
     /* the page: synth (encoder 1 shows WAVE), or the tape (it shows WOW) */
     {
-        const bool second = input.shown[0] == 4;
-        place(frame, N_PAGE, 232 * unit, 194 * unit, unit, second ? C_GREY : C_ORANGE, fill_and_stroke);
-        place(frame, N_PAGE + 1, 248 * unit, 194 * unit, unit, second ? C_ORANGE : C_GREY, fill_and_stroke);
+        const bool second = input.shown(0) == 4;
+        place(frame, N_PAGE, 232 * unit, 194 * unit, unit, second ? C_GREY : C_ORANGE, opxy::draw::Paint::fill_and_stroke);
+        place(frame, N_PAGE + 1, 248 * unit, 194 * unit, unit, second ? C_ORANGE : C_GREY, opxy::draw::Paint::fill_and_stroke);
         /* the header writes this page; the row under it the other, sliding down from the header on a switch */
         const u32 page = second ? 1 : 0;
-        if (state.page && state.track == input.track && state.page != page + 1 && !input.reduced_motion)
+        if (state.page && state.track == input.track().firmwareIndex() && state.page != page + 1 && !input.reducedMotion())
             state.since = 0;
         else if (state.since < SETTLE)
-            state.since += clamp(input.elapsed, 0, SETTLE);
-        if (input.reduced_motion || state.since > SETTLE) state.since = SETTLE;
+            state.since += clamp(input.elapsed(), 0, SETTLE);
+        if (input.reducedMotion() || state.since > SETTLE) state.since = SETTLE;
         state.page = page + 1;
-        state.track = input.track;
+        state.track = input.track().firmwareIndex();
         const u32 left = state.since >= SETTLE ? 0 : halving_q16(static_cast<u32>(state.since) * OCTAVES_PER_Q10);
         for (u32 i = 0; i < 4; ++i) {
-            amount(frame.header[i], sizeof(frame.header[i]), input.slots[input.shown[i]]);
+            amount(frame.header[i], sizeof(frame.header[i]), input.slots()[input.shown(i)]);
             const u32 slot = PAGES[1 - page][i];
             const i32 x = static_cast<i32>(i) * COLUMN;
             text(frame, i, x + TITLE_X, between(ROW_Y, HEADER_TITLE_Y, left), unit, TITLES[slot]);
             char value[header_capacity];
-            amount(value, sizeof(value), input.slots[slot]);
+            amount(value, sizeof(value), input.slots()[slot]);
             text(frame, 4 + i, x + VALUE_X, between(ROW_Y, HEADER_VALUE_Y, left),
                  between(unit, HEADER_VALUE_SCALE, left), value);
         }

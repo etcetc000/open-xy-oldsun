@@ -1,6 +1,6 @@
 #pragma once
 #include <opxy_generated/oldsun/parameters.hpp>
-#include <opxy/audio.hpp>
+#include <opxy/hardware/AudioFormat.hpp>
 
 namespace oldsun {
 using opxy::i32;
